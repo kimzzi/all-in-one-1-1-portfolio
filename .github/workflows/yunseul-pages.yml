@@ -1,0 +1,90 @@
+name: 윤슬교육 홈페이지 배포
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'program.html'
+      - 'css/**'
+      - 'images/**'
+      - 'js/**'
+      - 'evidence/**'
+      - 'yunseul-class-notes/**'
+      - '.github/workflows/yunseul-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.connection.outputs.configured }}
+    env:
+      VITE_SUPABASE_URL: https://xianjjwuggwrvfdzlhfd.supabase.co
+    steps:
+      - name: Check Supabase settings
+        id: connection
+        env:
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.YUNSEUL_SUPABASE_PUBLISHABLE_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]]; then
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Set YUNSEUL_SUPABASE_PUBLISHABLE_KEY before deploying the React app.'
+          else
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check out repository
+        if: steps.connection.outputs.configured == 'true'
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        if: steps.connection.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: yunseul-class-notes/package-lock.json
+      - name: Build and stage the site
+        env:
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.YUNSEUL_SUPABASE_PUBLISHABLE_KEY }}
+        if: steps.connection.outputs.configured == 'true'
+        shell: bash
+        run: |
+          npm --prefix yunseul-class-notes ci
+          (
+            cd yunseul-class-notes
+            npm run build -- --mode portfolio
+          )
+          stage="$RUNNER_TEMP/yunseul-pages"
+          mkdir -p "$stage/yunseul-class-notes"
+          git archive HEAD -- index.html program.html css images js evidence | tar -xf - -C "$stage"
+          cp -R yunseul-class-notes/dist yunseul-class-notes/scripts "$stage/yunseul-class-notes/"
+          node "$stage/yunseul-class-notes/scripts/install-into-portfolio.mjs"
+          rm -r -- "$stage/yunseul-class-notes"
+      - name: Upload Pages artifact
+        if: steps.connection.outputs.configured == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/yunseul-pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.configured == 'true'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the website
+        id: deployment
+        uses: actions/deploy-pages@v4

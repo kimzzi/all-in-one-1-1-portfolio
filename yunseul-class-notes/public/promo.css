@@ -1,0 +1,32 @@
+.yunseul-notes-promo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1.45rem 1.65rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: linear-gradient(125deg, #163e35, #215d4c);
+  color: #eef8f1;
+}
+.yunseul-notes-promo h3 {
+  margin: .22rem 0 .5rem;
+  color: #fff;
+  font-size: clamp(1.4rem, 2.7vw, 1.9rem);
+}
+.yunseul-notes-promo p { margin: 0; }
+.yunseul-notes-promo .notes-promo-label {
+  color: #dce8ac;
+  font-size: .88em;
+  font-weight: 700;
+}
+.yunseul-notes-promo .notes-promo-description { max-width: 40ch; }
+.yunseul-notes-promo .notes-promo-link {
+  background: #e5ecbc;
+  border-color: #e5ecbc;
+  color: #1b4637;
+}
+.yunseul-notes-promo .notes-promo-link:hover { background: #f1f3d6; }
+.yunseul-notes-promo .notes-promo-link:focus-visible { outline-color: #f1f3d6; }
+[data-theme="dark"] .yunseul-notes-promo { border: 1px solid #588875; }
