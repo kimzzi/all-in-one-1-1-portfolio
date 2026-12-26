@@ -1,0 +1,351 @@
+const siteHeader = document.querySelector('.site-header');
+const siteBrand = document.querySelector('.site-brand');
+const themeToggle = document.querySelector('#theme-toggle');
+const menuToggle = document.querySelector('#menu-toggle');
+const siteMenu = document.querySelector('#site-menu');
+const scrollTopButton = document.querySelector('#scroll-top');
+const desktopWidth = window.matchMedia('(min-width: 768px)');
+const themeStorageKey = 'yunseul-theme';
+const pageParams = new URLSearchParams(window.location.search);
+
+const renderTheme = (theme) => {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+};
+
+let initialTheme = 'light';
+try {
+  if (localStorage.getItem(themeStorageKey) === 'dark') {
+    initialTheme = 'dark';
+  }
+} catch (error) {
+  console.warn('화면 모드 설정을 읽을 수 없습니다.', error);
+}
+renderTheme(initialTheme);
+
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  renderTheme(theme);
+
+  try {
+    localStorage.setItem(themeStorageKey, theme);
+  } catch (error) {
+    console.warn('화면 모드 설정을 저장할 수 없습니다.', error);
+  }
+});
+
+const closeMenu = () => {
+  siteMenu.classList.remove('active');
+  menuToggle.setAttribute('aria-expanded', 'false');
+};
+
+menuToggle.addEventListener('click', () => {
+  const isOpen = siteMenu.classList.toggle('active');
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+});
+
+siteMenu.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', closeMenu);
+});
+desktopWidth.addEventListener('change', closeMenu);
+
+const updateScrollControls = () => {
+  siteHeader.classList.toggle('is-scrolled', window.scrollY >= 60);
+  scrollTopButton.hidden = window.scrollY < 300;
+};
+
+window.addEventListener('scroll', updateScrollControls, { passive: true });
+updateScrollControls();
+
+scrollTopButton.addEventListener('click', () => {
+  siteBrand.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+});
+
+const photoPath = (file) => './images/' + file.split('/').map(encodeURIComponent).join('/');
+const programPath = (id) => './program.html?course=' + encodeURIComponent(id);
+const findProgram = (id) => programs.find((program) => program.id === id);
+
+const makePhoto = (photo) => {
+  const image = document.createElement('img');
+  image.className = 'program-photo';
+  image.src = photoPath(photo.file);
+  image.alt = photo.alt;
+  image.loading = 'lazy';
+  return image;
+};
+
+const makeProgramCard = (program) => {
+  const card = document.createElement('article');
+  card.className = 'program-card';
+  card.innerHTML = `
+    <a class="program-photo-link"></a>
+    <div class="program-copy">
+      <h3></h3>
+      <p></p>
+      <a class="program-detail-link">수업 소개와 사진 보기 →</a>
+    </div>
+  `;
+
+  const photoLink = card.querySelector('.program-photo-link');
+  photoLink.href = programPath(program.id);
+  photoLink.setAttribute('aria-label', program.title + ' 상세 보기');
+  photoLink.append(makePhoto(program.photos[0]));
+  card.querySelector('h3').textContent = program.title;
+  card.querySelector('p').textContent = program.summary;
+
+  const detailLink = card.querySelector('.program-detail-link');
+  detailLink.href = programPath(program.id);
+  detailLink.setAttribute('aria-label', program.title + ' 수업 소개와 사진 보기');
+  return card;
+};
+
+const programGrid = document.querySelector('#program-grid');
+if (programGrid) {
+  programGrid.append(...programs.map(makeProgramCard));
+
+  if ('IntersectionObserver' in window) {
+    const threshold = 0.2;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.intersectionRatio >= threshold) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold });
+
+    programGrid.querySelectorAll('.program-card').forEach((card) => observer.observe(card));
+  }
+}
+
+const makeGalleryItem = (photo) => {
+  const figure = document.createElement('figure');
+  figure.className = 'gallery-item';
+
+  const link = document.createElement('a');
+  link.href = photoPath(photo.file);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.setAttribute('aria-label', photo.alt + ' · 원본 사진 새 탭에서 보기');
+  link.append(makePhoto(photo));
+  figure.append(link);
+
+  if (photo.caption) {
+    const caption = document.createElement('figcaption');
+    caption.textContent = photo.caption;
+    figure.append(caption);
+  }
+
+  return figure;
+};
+
+const courseTitle = document.querySelector('#course-title');
+if (courseTitle) {
+  const course = findProgram(pageParams.get('course'));
+
+  if (course) {
+    document.title = course.title + ' | 윤슬교육개발원';
+    courseTitle.textContent = course.title;
+    document.querySelector('#course-introduction').textContent = course.introduction;
+
+    const activityList = document.querySelector('#course-activities');
+    course.activities.forEach((activity) => {
+      const item = document.createElement('li');
+      item.textContent = activity;
+      activityList.append(item);
+    });
+
+    document.querySelector('#course-gallery').append(...course.photos.map(makeGalleryItem));
+    document.querySelector('#course-contact').href =
+      './index.html?program=' + encodeURIComponent(course.id) + '#contact';
+    document.querySelector('#course-content').hidden = false;
+  } else {
+    document.querySelector('#course-status').textContent =
+      '프로그램을 찾을 수 없습니다. 교육 프로그램 전체 보기에서 과목을 선택해 주세요.';
+  }
+}
+
+const setupContact = (form) => {
+  const fields = Array.from(form.querySelectorAll('[name]'));
+  const programSelect = document.querySelector('#preferred-program');
+  const status = document.querySelector('#form-status');
+  const submit = document.querySelector('#submit-contact');
+  const copy = document.querySelector('#copy-contact');
+  const copyFallback = document.querySelector('#copy-fallback');
+  const copyText = document.querySelector('#copy-text');
+  const endpoint = contactSettings.endpoint.trim();
+  const direct = /^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint);
+
+  programs.forEach(({ id, title }) => {
+    programSelect.add(new Option(title, title, false, id === pageParams.get('program')));
+  });
+
+  if (direct) {
+    submit.textContent = '문의 접수하기';
+    document.querySelector('#contact-mode').textContent =
+      '문의 접수하기를 누르면 작성한 내용이 윤슬교육개발원에 전달됩니다.';
+  }
+
+  const showFieldError = (field) => {
+    const value = field.value.trim();
+    let message = '';
+
+    if (field.validity.badInput || field.validity.rangeUnderflow || field.validity.stepMismatch ||
+        (field.id === 'participants' && value && !Number.isSafeInteger(Number(value)))) {
+      message = '1명 이상의 인원을 숫자로 입력해 주세요.';
+    } else if (field.required && !value) {
+      message = field.tagName === 'SELECT' ? '항목을 선택해 주세요.' : '이 항목을 입력해 주세요.';
+    } else if (field.id === 'phone' && value &&
+        (!/^\+?[0-9 ()-]+$/.test(value) || value.replace(/\D/g, '').length < 8)) {
+      message = '연락처를 확인해 주세요. 예: 042-000-0000';
+    } else if (field.type === 'email' && field.validity.typeMismatch) {
+      message = '이메일 형식을 확인해 주세요. 예: test@example.com';
+    }
+
+    field.setAttribute('aria-invalid', String(Boolean(message)));
+    document.querySelector('#' + field.id + '-error').textContent = message;
+    return Boolean(message);
+  };
+
+  const readInquiry = () => {
+    const firstInvalid = fields.filter(showFieldError)[0];
+
+    if (firstInvalid) {
+      status.textContent = '입력칸 아래의 안내를 확인해 주세요.';
+      firstInvalid.focus();
+      return null;
+    }
+
+    const details = new FormData(form);
+    const institution = details.get('기관명').trim().replace(/\s+/g, ' ');
+    const subject = '[윤슬교육개발원] 기관 수업 문의 - ' + institution;
+    const lines = fields.map((field) => field.name + ': ' + (field.value.trim() || '미정 또는 미입력'));
+
+    return { subject, body: lines.join('\r\n'), details };
+  };
+
+  form.addEventListener('input', (event) => {
+    status.textContent = '';
+    copyFallback.hidden = true;
+
+    if (event.target.getAttribute('aria-invalid') === 'true') {
+      showFieldError(event.target);
+    }
+  });
+
+  copy.addEventListener('click', async () => {
+    const inquiry = readInquiry();
+    if (!inquiry) return;
+
+    const text = '받는 사람: ' + contactSettings.email + '\n제목: ' + inquiry.subject +
+      '\n\n' + inquiry.body;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyFallback.hidden = true;
+      status.textContent = '문의 내용을 복사했습니다. 사용하시는 메일에서 붙여넣어 보내세요.';
+    } catch {
+      copyText.value = text;
+      copyFallback.hidden = false;
+      copyText.focus();
+      copyText.select();
+      status.textContent = '아래에 선택된 내용을 복사해 사용하시는 메일에서 보내세요.';
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const inquiry = readInquiry();
+    if (!inquiry) return;
+
+    if (!direct) {
+      status.textContent = '메일 작성 화면을 요청했습니다. 메일이 열리지 않으면 문의 내용 복사를 이용해 주세요.';
+      window.location.href = 'mailto:' + contactSettings.email +
+        '?subject=' + encodeURIComponent(inquiry.subject) + '&body=' + encodeURIComponent(inquiry.body);
+      return;
+    }
+
+    submit.disabled = true;
+    status.textContent = '문의를 보내는 중입니다…';
+    inquiry.details.set('subject', inquiry.subject);
+    const replyEmail = document.querySelector('#email').value.trim();
+    if (replyEmail) inquiry.details.set('email', replyEmail);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: inquiry.details
+      });
+
+      if (!response.ok) {
+        status.textContent = '접수에 실패했습니다. 입력 내용을 복사해 이메일로 문의하실 수 있습니다.';
+        return;
+      }
+
+      form.reset();
+      copyFallback.hidden = true;
+      status.textContent = '문의가 접수되었습니다. 남겨주신 연락처를 확인하고 안내드리겠습니다.';
+    } catch {
+      status.textContent = '접수 여부를 확인할 수 없습니다. 다시 보내기 전에 이메일로 접수 여부를 확인해 주세요.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  submit.disabled = false;
+  copy.disabled = false;
+};
+
+const contactForm = document.querySelector('#contact-form');
+if (contactForm) setupContact(contactForm);
+
+const githubUsername = 'kimzzi';
+const projectsStatus = document.querySelector('#projects-status');
+const projectsGrid = document.querySelector('#projects-grid');
+const retryProjects = document.querySelector('#retry-projects');
+
+const projectMessages = {
+  loading: 'GitHub 프로젝트를 불러오는 중입니다…',
+  success: '',
+  empty: '표시할 프로젝트가 없습니다.',
+  error: '프로젝트를 불러올 수 없습니다.'
+};
+
+const createProjectCard = ({ name, description }) => {
+  const card = document.createElement('article');
+  card.className = 'program-card';
+  card.innerHTML = '<div class="program-copy"><h3></h3><p></p><a>GitHub에서 보기</a></div>';
+
+  card.querySelector('h3').textContent = name;
+  card.querySelector('p').textContent = description || '저장소 설명이 없습니다.';
+  const link = card.querySelector('a');
+  link.href = 'https://github.com/' + githubUsername + '/' + encodeURIComponent(name);
+  link.setAttribute('aria-label', name + ' 저장소를 GitHub에서 보기');
+  return card;
+};
+
+const renderProjects = (status, repositories = []) => {
+  projectsStatus.textContent = projectMessages[status];
+  retryProjects.hidden = status !== 'error';
+  projectsGrid.replaceChildren(...repositories.map(createProjectCard));
+};
+
+const loadProjects = async () => {
+  renderProjects('loading');
+
+  try {
+    const response = await fetch('https://api.github.com/users/' + githubUsername + '/repos');
+    if (!response.ok) throw new Error('GitHub API 응답: ' + response.status);
+    const repositories = await response.json();
+    renderProjects(repositories.length ? 'success' : 'empty', repositories);
+  } catch (error) {
+    console.warn('GitHub 프로젝트 조회에 실패했습니다.', error);
+    renderProjects('error');
+  }
+};
+
+if (projectsGrid) {
+  retryProjects.addEventListener('click', loadProjects);
+  loadProjects();
+}
