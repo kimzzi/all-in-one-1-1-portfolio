@@ -8,6 +8,10 @@ const desktopWidth = window.matchMedia('(min-width: 768px)');
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const themeStorageKey = 'yunseul-theme';
 const pageParams = new URLSearchParams(window.location.search);
+const translate = typeof siteLocale === 'undefined'
+  ? (text, fields = {}) => text.replace(/\{(\w+)\}/g, (token, name) => fields[name] ?? token)
+  : siteLocale.translate;
+const localizedPage = typeof siteLocale === 'undefined' ? (path) => path : siteLocale.pagePath;
 
 const readTheme = () => {
   try {
@@ -69,6 +73,7 @@ if (heroHeadlineText && heroTypedText) {
       heroHeadline.classList.remove('is-typing');
       heroTypedText.textContent = '';
       reducedMotion.removeEventListener('change', onMotionChange);
+      document.removeEventListener('yunseul-language-change', stopTyping);
     };
     const onMotionChange = (event) => {
       if (event.matches) stopTyping();
@@ -79,6 +84,7 @@ if (heroHeadlineText && heroTypedText) {
       if (position >= characters.length) stopTyping();
     }, 45);
     reducedMotion.addEventListener('change', onMotionChange);
+    document.addEventListener('yunseul-language-change', stopTyping);
   }
 }
 
@@ -113,14 +119,14 @@ scrollTopButton.addEventListener('click', () => {
 });
 
 const photoPath = (file) => './images/' + file.split('/').map(encodeURIComponent).join('/');
-const programPath = (id) => './program.html?course=' + encodeURIComponent(id);
+const programPath = (id) => localizedPage('./program.html?course=' + encodeURIComponent(id));
 const findProgram = (id) => programs.find((program) => program.id === id);
 
 const makePhoto = (photo) => {
   const image = document.createElement('img');
   image.className = 'program-photo';
   image.src = photoPath(photo.file);
-  image.alt = photo.alt;
+  image.alt = translate(photo.alt);
   image.loading = 'lazy';
   return image;
 };
@@ -138,25 +144,29 @@ const makeProgramCard = (program) => {
   `;
 
   const photoLink = card.querySelector('.program-photo-link');
+  const name = translate(program.title);
   photoLink.href = programPath(program.id);
-  photoLink.setAttribute('aria-label', program.title + ' 상세 보기');
+  photoLink.setAttribute('aria-label', translate('{name} 상세 보기', { name }));
   photoLink.append(makePhoto(program.photos[0]));
-  card.querySelector('h3').textContent = program.title;
-  card.querySelector('p').textContent = program.summary;
+  card.querySelector('h3').textContent = name;
+  card.querySelector('p').textContent = translate(program.summary);
 
   const detailLink = card.querySelector('.program-detail-link');
   detailLink.href = programPath(program.id);
-  detailLink.setAttribute('aria-label', program.title + ' 수업 소개와 사진 보기');
+  detailLink.textContent = translate('수업 소개와 사진 보기 →');
+  detailLink.setAttribute('aria-label', translate('{name} 수업 소개와 사진 보기', { name }));
   return card;
 };
 
 const programGrid = document.querySelector('#program-grid');
+let programObserver;
 if (programGrid) {
-  programGrid.append(...programs.map(makeProgramCard));
-
-  if ('IntersectionObserver' in window) {
+  const renderPrograms = () => {
+    programObserver?.disconnect();
+    programGrid.replaceChildren(...programs.map(makeProgramCard));
+    if (!('IntersectionObserver' in window)) return;
     const threshold = 0.2;
-    const observer = new IntersectionObserver((entries) => {
+    programObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (entry.intersectionRatio >= threshold) {
           entry.target.classList.add('is-revealed');
@@ -165,8 +175,10 @@ if (programGrid) {
       });
     }, { threshold });
 
-    programGrid.querySelectorAll('.program-card').forEach((card) => observer.observe(card));
-  }
+    programGrid.querySelectorAll('.program-card').forEach((card) => programObserver.observe(card));
+  };
+  renderPrograms();
+  document.addEventListener('yunseul-language-change', renderPrograms);
 }
 
 const makeGalleryItem = (photo) => {
@@ -177,13 +189,13 @@ const makeGalleryItem = (photo) => {
   link.href = photoPath(photo.file);
   link.target = '_blank';
   link.rel = 'noopener';
-  link.setAttribute('aria-label', photo.alt + ' · 원본 사진 새 탭에서 보기');
+  link.setAttribute('aria-label', translate('{name} · 원본 사진 새 탭에서 보기', { name: translate(photo.alt) }));
   link.append(makePhoto(photo));
   figure.append(link);
 
   if (photo.caption) {
     const caption = document.createElement('figcaption');
-    caption.textContent = photo.caption;
+    caption.textContent = translate(photo.caption);
     figure.append(caption);
   }
 
@@ -193,27 +205,29 @@ const makeGalleryItem = (photo) => {
 const courseTitle = document.querySelector('#course-title');
 if (courseTitle) {
   const course = findProgram(pageParams.get('course'));
-
-  if (course) {
-    document.title = course.title + ' | 윤슬교육개발원';
-    courseTitle.textContent = course.title;
-    document.querySelector('#course-introduction').textContent = course.introduction;
-
-    const activityList = document.querySelector('#course-activities');
-    course.activities.forEach((activity) => {
+  const renderCourse = () => {
+    if (!course) {
+      courseTitle.textContent = translate('교육 프로그램');
+      document.querySelector('#course-status').textContent =
+        translate('프로그램을 찾을 수 없습니다. 교육 프로그램 전체 보기에서 과목을 선택해 주세요.');
+      return;
+    }
+    const courseName = translate(course.title);
+    document.title = courseName + ' | ' + translate('윤슬교육개발원');
+    courseTitle.textContent = courseName;
+    document.querySelector('#course-introduction').textContent = translate(course.introduction);
+    document.querySelector('#course-activities').replaceChildren(...course.activities.map((activity) => {
       const item = document.createElement('li');
-      item.textContent = activity;
-      activityList.append(item);
-    });
-
-    document.querySelector('#course-gallery').append(...course.photos.map(makeGalleryItem));
+      item.textContent = translate(activity);
+      return item;
+    }));
+    document.querySelector('#course-gallery').replaceChildren(...course.photos.map(makeGalleryItem));
     document.querySelector('#course-contact').href =
-      './index.html?program=' + encodeURIComponent(course.id) + '#contact';
+      localizedPage('./index.html?program=' + encodeURIComponent(course.id) + '#contact');
     document.querySelector('#course-content').hidden = false;
-  } else {
-    document.querySelector('#course-status').textContent =
-      '프로그램을 찾을 수 없습니다. 교육 프로그램 전체 보기에서 과목을 선택해 주세요.';
-  }
+  };
+  renderCourse();
+  document.addEventListener('yunseul-language-change', renderCourse);
 }
 
 const setupContact = (form) => {
@@ -226,16 +240,21 @@ const setupContact = (form) => {
   const copyText = document.querySelector('#copy-text');
   const endpoint = contactSettings.endpoint.trim();
   const direct = /^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(endpoint);
+  let statusMessage = '';
+  const setStatus = (message) => {
+    statusMessage = message;
+    status.textContent = translate(message);
+  };
+  const renderSubmitLabel = () => {
+    const label = direct
+      ? submit.disabled ? '문의 접수 중…' : '문의 접수하기'
+      : '문의 이메일 작성';
+    submit.textContent = translate(label);
+  };
 
   programs.forEach(({ id, title }) => {
-    programSelect.add(new Option(title, title, false, id === pageParams.get('program')));
+    programSelect.add(new Option(translate(title), title, false, id === pageParams.get('program')));
   });
-
-  if (direct) {
-    submit.textContent = '문의 접수하기';
-    document.querySelector('#contact-mode').textContent =
-      '문의 접수하기를 누르면 작성한 내용이 윤슬교육개발원에 전달됩니다.';
-  }
 
   const showFieldError = (field) => {
     const value = field.value.trim();
@@ -254,7 +273,7 @@ const setupContact = (form) => {
     }
 
     field.setAttribute('aria-invalid', String(Boolean(message)));
-    document.querySelector('#' + field.id + '-error').textContent = message;
+    document.querySelector('#' + field.id + '-error').textContent = translate(message);
     return Boolean(message);
   };
 
@@ -262,7 +281,7 @@ const setupContact = (form) => {
     const firstInvalid = fields.filter(showFieldError)[0];
 
     if (firstInvalid) {
-      status.textContent = '입력칸 아래의 안내를 확인해 주세요.';
+      setStatus('입력칸 아래의 안내를 확인해 주세요.');
       firstInvalid.focus();
       return null;
     }
@@ -278,7 +297,7 @@ const setupContact = (form) => {
   form.addEventListener('input', (event) => {
     if (!fields.includes(event.target)) return;
 
-    status.textContent = '';
+    setStatus('');
     copyFallback.hidden = true;
     showFieldError(event.target);
   });
@@ -292,13 +311,13 @@ const setupContact = (form) => {
     try {
       await navigator.clipboard.writeText(text);
       copyFallback.hidden = true;
-      status.textContent = '문의 내용을 복사했습니다. 사용하시는 메일에서 붙여넣어 보내세요.';
+      setStatus('문의 내용을 복사했습니다. 사용하시는 메일에서 붙여넣어 보내세요.');
     } catch {
       copyText.value = text;
       copyFallback.hidden = false;
       copyText.focus();
       copyText.select();
-      status.textContent = '아래에 선택된 내용을 복사해 사용하시는 메일에서 보내세요.';
+      setStatus('아래에 선택된 내용을 복사해 사용하시는 메일에서 보내세요.');
     }
   });
 
@@ -309,7 +328,7 @@ const setupContact = (form) => {
     if (!inquiry) return;
 
     if (!direct) {
-      status.textContent = '메일 작성 화면을 요청했습니다. 메일이 열리지 않으면 문의 내용 복사를 이용해 주세요.';
+      setStatus('메일 작성 화면을 요청했습니다. 메일이 열리지 않으면 문의 내용 복사를 이용해 주세요.');
       window.location.href = 'mailto:' + contactSettings.email +
         '?subject=' + encodeURIComponent(inquiry.subject) + '&body=' + encodeURIComponent(inquiry.body);
       return;
@@ -317,8 +336,8 @@ const setupContact = (form) => {
 
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
-    submit.textContent = '문의 접수 중…';
-    status.textContent = '문의를 보내는 중입니다…';
+    renderSubmitLabel();
+    setStatus('문의를 보내는 중입니다…');
     inquiry.details.set('subject', inquiry.subject);
     const replyEmail = document.querySelector('#email').value.trim();
     if (replyEmail) inquiry.details.set('email', replyEmail);
@@ -331,24 +350,37 @@ const setupContact = (form) => {
       });
 
       if (!response.ok) {
-        status.textContent = '접수에 실패했습니다. 입력 내용을 복사해 이메일로 문의하실 수 있습니다.';
+        setStatus('접수에 실패했습니다. 입력 내용을 복사해 이메일로 문의하실 수 있습니다.');
         return;
       }
 
       form.reset();
       copyFallback.hidden = true;
-      status.textContent = '문의가 접수되었습니다. 남겨주신 연락처를 확인하고 안내드리겠습니다.';
+      setStatus('문의가 접수되었습니다. 남겨주신 연락처를 확인하고 안내드리겠습니다.');
     } catch {
-      status.textContent = '접수 여부를 확인할 수 없습니다. 다시 보내기 전에 이메일로 접수 여부를 확인해 주세요.';
+      setStatus('접수 여부를 확인할 수 없습니다. 다시 보내기 전에 이메일로 접수 여부를 확인해 주세요.');
     } finally {
       submit.disabled = false;
       submit.removeAttribute('aria-busy');
-      submit.textContent = '문의 접수하기';
+      renderSubmitLabel();
     }
   });
 
   submit.disabled = false;
   copy.disabled = false;
+  const renderContactLanguage = () => {
+    renderSubmitLabel();
+    document.querySelector('#contact-mode').textContent = translate(direct
+      ? '문의 접수하기를 누르면 작성한 내용이 윤슬교육개발원에 전달됩니다.'
+      : '메일이 열리면 내용을 확인하고 메일 앱에서 보내기를 눌러 주세요.');
+    Array.from(programSelect.options).slice(1).forEach((option) => {
+      option.textContent = translate(option.value);
+    });
+    fields.filter((field) => field.getAttribute('aria-invalid') === 'true').forEach(showFieldError);
+    setStatus(statusMessage);
+  };
+  renderContactLanguage();
+  document.addEventListener('yunseul-language-change', renderContactLanguage);
 };
 
 const contactForm = document.querySelector('#contact-form');
@@ -376,11 +408,12 @@ const createProjectCard = ({ name, description, language }) => {
   card.innerHTML = '<div class="program-copy"><h3></h3><p class="project-language"></p><p></p><a>GitHub에서 보기</a></div>';
 
   card.querySelector('h3').textContent = name;
-  card.querySelector('.project-language').textContent = language || unspecifiedLanguage;
-  card.querySelector('.project-language + p').textContent = description || '저장소 설명이 없습니다.';
+  card.querySelector('.project-language').textContent = translate(language || unspecifiedLanguage);
+  card.querySelector('.project-language + p').textContent = description || translate('저장소 설명이 없습니다.');
   const link = card.querySelector('a');
   link.href = 'https://github.com/' + githubUsername + '/' + encodeURIComponent(name);
-  link.setAttribute('aria-label', name + ' 저장소를 GitHub에서 보기');
+  link.textContent = translate('GitHub에서 보기');
+  link.setAttribute('aria-label', translate('{name} 저장소를 GitHub에서 보기', { name }));
   return card;
 };
 
@@ -397,7 +430,7 @@ const renderProjectLanguageOptions = () => {
     button.className = 'button button-outline';
     button.dataset.language = language;
     button.setAttribute('aria-controls', 'projects-grid');
-    button.textContent = language || '전체 언어';
+    button.textContent = translate(language || '전체 언어');
     return button;
   });
   projectLanguageFilters.replaceChildren(...buttons);
@@ -420,10 +453,10 @@ const renderProjects = () => {
   projectsGrid.setAttribute('aria-busy', String(status === 'loading'));
   if (status === 'success') {
     projectsStatus.textContent = visibleRepositories.length
-      ? '프로젝트 ' + visibleRepositories.length + '개'
-      : '검색 조건에 맞는 프로젝트가 없습니다.';
+      ? translate('프로젝트 {count}개', { count: visibleRepositories.length })
+      : translate('검색 조건에 맞는 프로젝트가 없습니다.');
   } else {
-    projectsStatus.textContent = projectMessages[status];
+    projectsStatus.textContent = translate(projectMessages[status]);
   }
   projectsGrid.replaceChildren(...visibleRepositories.map(createProjectCard));
 };
@@ -459,5 +492,9 @@ if (projectsGrid) {
     if (button) updateProjects({ language: button.dataset.language });
   });
   retryProjects.addEventListener('click', loadProjects);
+  document.addEventListener('yunseul-language-change', () => {
+    if (STATE.projects.status === 'success' && projectLanguageFilters) renderProjectLanguageOptions();
+    renderProjects();
+  });
   loadProjects();
 }

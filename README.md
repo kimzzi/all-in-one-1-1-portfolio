@@ -6,6 +6,8 @@
 
 **[공개 홈페이지](https://kimzzi.github.io/all-in-one-1-1-portfolio/)** · [교육 프로그램](https://kimzzi.github.io/all-in-one-1-1-portfolio/#programs) · [기관 수업 문의](https://kimzzi.github.io/all-in-one-1-1-portfolio/#contact)
 
+화면 상단에서 한국어, [English](https://kimzzi.github.io/all-in-one-1-1-portfolio/?lang=en), [日本語](https://kimzzi.github.io/all-in-one-1-1-portfolio/?lang=ja)를 선택할 수 있습니다. 과목 상세, 문의 폼과 안내 메시지에 같은 언어를 적용하며, 입력 중에 언어를 바꿔도 작성한 내용은 그대로 유지됩니다.
+
 ![윤슬교육개발원 공개 홈페이지 데스크톱 화면과 대표 소개](evidence/01-desktop.png)
 
 ## 교육 프로그램
@@ -128,6 +130,7 @@ HTML에는 링크와 폼 같은 구조를 두고, JavaScript의 `addEventListene
 | [program.html](program.html) | 과목 소개와 갤러리 |
 | [css/style.css](css/style.css) | 반응형 배치, 색상, 다크 모드 |
 | [js/main.js](js/main.js) | 화면 동작, 문의 입력 확인, GitHub 목록 불러오기 |
+| [js/locales.js](js/locales.js) | 한국어 원문에 대응하는 영어·일본어 번역과 언어 선택 기능 |
 | [js/programs.js](js/programs.js) | 과목별 소개, 활동, 갤러리 사진 정보 |
 | [js/contact-settings.js](js/contact-settings.js) | 문의 이메일 주소와 직접 접수 기능 설정 |
 | [images](images/) | 기관 로고, 대표 사진, 과목 사진 |

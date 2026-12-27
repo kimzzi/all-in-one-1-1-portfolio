@@ -3,46 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>교육 프로그램 | 윤슬교육개발원</title>
+  <title data-i18n>교육 프로그램 | 윤슬교육개발원</title>
   <link rel="stylesheet" href="./css/style.css">
   <script src="./js/programs.js" defer></script>
+  <script src="./js/locales.js" defer></script>
   <script src="./js/main.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <nav class="site-nav" aria-label="주 메뉴">
-      <a class="site-brand" href="./index.html" aria-label="윤슬교육개발원 홈">
+    <nav class="site-nav" aria-label="주 메뉴" data-i18n-attrs="aria-label">
+      <a class="site-brand" href="./index.html" aria-label="윤슬교육개발원 홈" data-i18n-attrs="aria-label">
         <span class="site-brand-mark">
-          <img src="./images/yunseul-logo.webp" alt="윤슬교육개발원 로고" width="320" height="270">
+          <img src="./images/yunseul-logo.webp" alt="윤슬교육개발원 로고" width="320" height="270" data-i18n-attrs="alt">
         </span>
       </a>
       <ul class="site-menu" id="site-menu">
-        <li><a href="./index.html#about">대표 소개</a></li>
-        <li><a href="./index.html#programs">교육 프로그램</a></li>
-        <li><a href="./index.html#contact">수업 문의</a></li>
+        <li><a href="./index.html#about" data-i18n>대표 소개</a></li>
+        <li><a href="./index.html#programs" data-i18n>교육 프로그램</a></li>
+        <li><a href="./index.html#contact" data-i18n>수업 문의</a></li>
       </ul>
       <div class="nav-actions">
-        <button class="button button-outline" id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
-        <button class="button button-outline" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">메뉴</button>
+        <select id="site-language" class="language-select" aria-label="화면 언어" data-i18n-attrs="aria-label" hidden>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+        <button class="button button-outline" id="theme-toggle" type="button" aria-pressed="false" data-i18n>다크 모드</button>
+        <button class="button button-outline" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-i18n>메뉴</button>
       </div>
     </nav>
   </header>
 
   <main>
     <section class="panel" aria-labelledby="course-title">
-      <a href="./index.html#programs">← 교육 프로그램 전체 보기</a>
-      <h1 id="course-title">교육 프로그램</h1>
+      <a href="./index.html#programs" data-i18n>← 교육 프로그램 전체 보기</a>
+      <h1 id="course-title" data-i18n>교육 프로그램</h1>
       <p id="course-status" role="status"></p>
       <div id="course-content" hidden>
         <p class="hero-description" id="course-introduction"></p>
-        <h2>이런 활동을 합니다</h2>
+        <h2 data-i18n>이런 활동을 합니다</h2>
         <ul id="course-activities"></ul>
         <section aria-labelledby="gallery-title">
-          <h2 id="gallery-title">수업 갤러리</h2>
+          <h2 id="gallery-title" data-i18n>수업 갤러리</h2>
           <div id="course-gallery" class="gallery-grid"></div>
         </section>
         <div class="actions">
-          <a id="course-contact" class="button button-primary" href="./index.html#contact">이 과목 문의하기</a>
+          <a id="course-contact" class="button button-primary" href="./index.html#contact" data-i18n>이 과목 문의하기</a>
         </div>
       </div>
     </section>
@@ -51,25 +57,25 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-business">
-        <p class="footer-name">윤슬교육개발원</p>
-        <p>대표 김지은</p>
-        <p>사업자등록번호 369-91-02619</p>
+        <p class="footer-name" data-i18n>윤슬교육개발원</p>
+        <p data-i18n>대표 김지은</p>
+        <p data-i18n>사업자등록번호 369-91-02619</p>
       </div>
-      <address class="footer-contact" aria-label="윤슬교육개발원 연락처">
+      <address class="footer-contact" aria-label="윤슬교육개발원 연락처" data-i18n-attrs="aria-label">
         <div class="footer-contact-row">
-          <span>대표전화</span>
+          <span data-i18n>대표전화</span>
           <a href="tel:+821028291912">010-2829-1912</a>
         </div>
         <div class="footer-contact-row">
-          <span>이메일</span>
+          <span data-i18n>이메일</span>
           <a href="mailto:yunseul_edu@naver.com">yunseul_edu@naver.com</a>
         </div>
       </address>
       <div class="footer-bottom">
-        <p>© 2026 윤슬교육개발원</p>
+        <p data-i18n>© 2026 윤슬교육개발원</p>
       </div>
     </div>
   </footer>
-  <button class="button button-primary scroll-top" id="scroll-top" type="button" hidden>맨 위로 ↑</button>
+  <button class="button button-primary scroll-top" id="scroll-top" type="button" hidden data-i18n>맨 위로 ↑</button>
 </body>
 </html>

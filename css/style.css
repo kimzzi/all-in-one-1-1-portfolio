@@ -177,6 +177,39 @@ a {
   min-height: 2.75rem;
 }
 
+.nav-actions {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.language-select {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.4rem 0.45rem;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: 0.55rem;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  .nav-actions {
+    gap: 0.35rem;
+  }
+
+  .nav-actions .button {
+    padding-inline: 0.46rem;
+    font-size: 0.83em;
+  }
+
+  .site-brand-mark {
+    width: clamp(4rem, 17vw, 5.8rem);
+  }
+}
+
 .site-menu {
   order: 1;
   display: none;

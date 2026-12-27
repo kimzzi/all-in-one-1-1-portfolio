@@ -3,146 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="윤슬교육개발원은 대전 지역 주간보호센터와 요양원 등 기관에서 참여자에게 맞춘 시니어 교육을 진행합니다.">
-  <title>윤슬교육개발원 | 기관 방문 시니어 교육</title>
+  <meta name="description" content="윤슬교육개발원은 대전 지역 주간보호센터와 요양원 등 기관에서 참여자에게 맞춘 시니어 교육을 진행합니다." data-i18n-attrs="content">
+  <title data-i18n>윤슬교육개발원 | 기관 방문 시니어 교육</title>
   <link rel="stylesheet" href="./css/style.css">
   <script src="./js/programs.js" defer></script>
   <script src="./js/contact-settings.js" defer></script>
+  <script src="./js/locales.js" defer></script>
   <script src="./js/main.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <nav class="site-nav" aria-label="주 메뉴">
-      <a class="site-brand" href="#hero" aria-label="윤슬교육개발원 홈">
+    <nav class="site-nav" aria-label="주 메뉴" data-i18n-attrs="aria-label">
+      <a class="site-brand" href="#hero" aria-label="윤슬교육개발원 홈" data-i18n-attrs="aria-label">
         <span class="site-brand-mark">
-          <img src="./images/yunseul-logo.webp" alt="윤슬교육개발원 로고" width="320" height="270">
+          <img src="./images/yunseul-logo.webp" alt="윤슬교육개발원 로고" width="320" height="270" data-i18n-attrs="alt">
         </span>
       </a>
       <ul class="site-menu" id="site-menu">
-        <li><a href="#about">대표 소개</a></li>
-        <li><a href="#programs">교육 프로그램</a></li>
-        <li><a href="#contact">수업 문의</a></li>
-        <li><a href="#projects">웹 프로젝트</a></li>
+        <li><a href="#about" data-i18n>대표 소개</a></li>
+        <li><a href="#programs" data-i18n>교육 프로그램</a></li>
+        <li><a href="#contact" data-i18n>수업 문의</a></li>
+        <li><a href="#projects" data-i18n>웹 프로젝트</a></li>
       </ul>
       <div class="nav-actions">
-        <button class="button button-outline" id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
-        <button class="button button-outline" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">메뉴</button>
+        <select id="site-language" class="language-select" aria-label="화면 언어" data-i18n-attrs="aria-label" hidden>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+        <button class="button button-outline" id="theme-toggle" type="button" aria-pressed="false" data-i18n>다크 모드</button>
+        <button class="button button-outline" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-i18n>메뉴</button>
       </div>
     </nav>
   </header>
 
   <main>
     <section id="hero" class="panel" aria-labelledby="hero-title">
-      <p class="hero-brand">대전 지역 기관 방문 시니어 교육</p>
+      <p class="hero-brand" data-i18n>대전 지역 기관 방문 시니어 교육</p>
       <h1 id="hero-title" class="hero-typing">
-        <span class="hero-title-text">어르신이 웃고, 움직이고, 함께하는 수업</span>
+        <span class="hero-title-text" data-i18n>어르신이 웃고, 움직이고, 함께하는 수업</span>
         <span class="hero-title-typed" aria-hidden="true"></span>
       </h1>
-      <p class="hero-description">주간보호센터와 요양원 등 기관을 방문합니다. 매주 새로운 교구로 몸을 움직이는 활동과 기억력·집중력을 자극하는 놀이를 함께 진행합니다.</p>
+      <p class="hero-description" data-i18n>주간보호센터와 요양원 등 기관을 방문합니다. 매주 새로운 교구로 몸을 움직이는 활동과 기억력·집중력을 자극하는 놀이를 함께 진행합니다.</p>
       <div class="actions">
-        <a class="button button-primary" href="#programs">교육 프로그램 보기</a>
-        <a class="button button-outline" href="#contact">기관 수업 문의</a>
+        <a class="button button-primary" href="#programs" data-i18n>교육 프로그램 보기</a>
+        <a class="button button-outline" href="#contact" data-i18n>기관 수업 문의</a>
       </div>
     </section>
 
     <section id="about" class="panel" aria-labelledby="about-title">
-      <h2 id="about-title">대표 소개</h2>
+      <h2 id="about-title" data-i18n>대표 소개</h2>
       <div class="about-layout">
-        <img class="about-photo" src="./images/profile.png" alt="윤슬교육개발원 김지은 대표 프로필">
+        <img class="about-photo" src="./images/profile.png" alt="윤슬교육개발원 김지은 대표 프로필" data-i18n-attrs="alt">
         <div>
-          <h3>윤슬교육개발원 대표 김지은</h3>
-          <p>주간보호센터와 요양원에서 어르신을 만나며, 누구나 자신의 속도로 즐겁게 참여할 수 있는 수업을 만들어 왔습니다.</p>
-          <p>매주 새로운 교구와 놀이를 준비하고, 어르신의 움직임과 반응을 살피며 활동의 난이도를 조절합니다.</p>
+          <h3 data-i18n>윤슬교육개발원 대표 김지은</h3>
+          <p data-i18n>주간보호센터와 요양원에서 어르신을 만나며, 누구나 자신의 속도로 즐겁게 참여할 수 있는 수업을 만들어 왔습니다.</p>
+          <p data-i18n>매주 새로운 교구와 놀이를 준비하고, 어르신의 움직임과 반응을 살피며 활동의 난이도를 조절합니다.</p>
         </div>
       </div>
     </section>
 
     <section id="programs" class="panel" aria-labelledby="programs-title">
-      <h2 id="programs-title">교육 프로그램</h2>
+      <h2 id="programs-title" data-i18n>교육 프로그램</h2>
       <div id="program-grid" class="program-grid"></div>
       <div class="visit-note">
-        <h3>기관 방문 수업 안내</h3>
-        <p>참여자의 움직임과 기관 공간을 살펴 앉아서 할 수 있는 활동도 구성합니다. 희망 과목과 일정을 알려주시면 수업 시간과 구성, 교구 준비, 비용을 함께 상의합니다.</p>
+        <h3 data-i18n>기관 방문 수업 안내</h3>
+        <p data-i18n>참여자의 움직임과 기관 공간을 살펴 앉아서 할 수 있는 활동도 구성합니다. 희망 과목과 일정을 알려주시면 수업 시간과 구성, 교구 준비, 비용을 함께 상의합니다.</p>
       </div>
     </section>
 
     <section id="contact" class="panel" aria-labelledby="contact-title">
-      <h2 id="contact-title">기관 수업 문의</h2>
-      <p>기관 정보와 희망 수업을 남겨 주세요. 확인 후 수업 구성과 진행 방법을 안내드립니다.</p>
+      <h2 id="contact-title" data-i18n>기관 수업 문의</h2>
+      <p data-i18n>기관 정보와 희망 수업을 남겨 주세요. 확인 후 수업 구성과 진행 방법을 안내드립니다.</p>
       <div class="contact-links">
-        <a href="tel:+821028291912">대표전화 010-2829-1912</a>
+        <a href="tel:+821028291912" data-i18n>대표전화 010-2829-1912</a>
         <a href="mailto:yunseul_edu@naver.com">yunseul_edu@naver.com</a>
       </div>
 
       <form id="contact-form" class="contact-form" method="post" novalidate aria-describedby="contact-guide">
-        <p id="contact-guide">‘필수’ 항목을 입력해 주세요. 참여 어르신의 정보는 인원수만 적어 주세요.</p>
+        <p id="contact-guide" data-i18n>‘필수’ 항목을 입력해 주세요. 참여 어르신의 정보는 인원수만 적어 주세요.</p>
         <div class="form-grid">
           <div class="field">
-            <label for="institution">기관명 <span>(필수)</span></label>
+            <label for="institution" data-i18n>기관명 <span data-i18n>(필수)</span></label>
             <input id="institution" name="기관명" required maxlength="100" autocomplete="organization" aria-describedby="institution-error">
             <p id="institution-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="manager">담당자 이름 <span>(필수)</span></label>
+            <label for="manager" data-i18n>담당자 이름 <span data-i18n>(필수)</span></label>
             <input id="manager" name="담당자" required maxlength="50" autocomplete="name" aria-describedby="manager-error">
             <p id="manager-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="phone">기관 또는 담당자 연락처 <span>(필수)</span></label>
-            <input id="phone" name="연락처" type="tel" required maxlength="30" autocomplete="tel" placeholder="예: 042-000-0000" aria-describedby="phone-error">
+            <label for="phone" data-i18n>기관 또는 담당자 연락처 <span data-i18n>(필수)</span></label>
+            <input id="phone" name="연락처" type="tel" required maxlength="30" autocomplete="tel" placeholder="예: 042-000-0000" aria-describedby="phone-error" data-i18n-attrs="placeholder">
             <p id="phone-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="participants">참여 어르신 인원 <span>(필수)</span></label>
+            <label for="participants" data-i18n>참여 어르신 인원 <span data-i18n>(필수)</span></label>
             <input id="participants" name="참여 어르신 인원" type="number" inputmode="numeric" min="1" step="1" required aria-describedby="participants-error">
             <p id="participants-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="region">기관 소재 지역</label>
-            <input id="region" name="지역" maxlength="100" placeholder="예: 대전 동구" aria-describedby="region-error">
+            <label for="region" data-i18n>기관 소재 지역</label>
+            <input id="region" name="지역" maxlength="100" placeholder="예: 대전 동구" aria-describedby="region-error" data-i18n-attrs="placeholder">
             <p id="region-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="preferred-program">희망 과목</label>
+            <label for="preferred-program" data-i18n>희망 과목</label>
             <select id="preferred-program" name="희망 과목" aria-describedby="preferred-program-error">
-              <option value="">아직 정하지 않았어요</option>
+              <option value="" data-i18n>아직 정하지 않았어요</option>
             </select>
             <p id="preferred-program-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="schedule">희망 일정</label>
-            <input id="schedule" name="희망 일정" maxlength="100" placeholder="예: 화요일 오후 2시" aria-describedby="schedule-error">
+            <label for="schedule" data-i18n>희망 일정</label>
+            <input id="schedule" name="희망 일정" maxlength="100" placeholder="예: 화요일 오후 2시" aria-describedby="schedule-error" data-i18n-attrs="placeholder">
             <p id="schedule-error" class="field-error"></p>
           </div>
           <div class="field">
-            <label for="email">회신 이메일</label>
+            <label for="email" data-i18n>회신 이메일</label>
             <input id="email" name="회신 이메일" type="email" maxlength="254" autocomplete="email" aria-describedby="email-error">
             <p id="email-error" class="field-error"></p>
           </div>
           <div class="field field-wide">
-            <label for="message">문의 내용 <span>(필수)</span></label>
-            <textarea id="message" name="문의 내용" rows="5" required maxlength="1000" placeholder="희망하는 수업 방식이나 궁금한 점을 적어 주세요." aria-describedby="message-error"></textarea>
+            <label for="message" data-i18n>문의 내용 <span data-i18n>(필수)</span></label>
+            <textarea id="message" name="문의 내용" rows="5" required maxlength="1000" placeholder="희망하는 수업 방식이나 궁금한 점을 적어 주세요." aria-describedby="message-error" data-i18n-attrs="placeholder"></textarea>
             <p id="message-error" class="field-error"></p>
           </div>
         </div>
-        <p id="contact-mode">메일이 열리면 내용을 확인하고 메일 앱에서 보내기를 눌러 주세요.</p>
+        <p id="contact-mode" data-i18n>메일이 열리면 내용을 확인하고 메일 앱에서 보내기를 눌러 주세요.</p>
         <div class="actions">
-          <button class="button button-primary" id="submit-contact" type="submit" disabled>문의 이메일 작성</button>
-          <button class="button button-outline" id="copy-contact" type="button" disabled>문의 내용 복사</button>
+          <button class="button button-primary" id="submit-contact" type="submit" disabled data-i18n>문의 이메일 작성</button>
+          <button class="button button-outline" id="copy-contact" type="button" disabled data-i18n>문의 내용 복사</button>
         </div>
         <p id="form-status" role="status"></p>
         <div id="copy-fallback" hidden>
-          <label for="copy-text">복사용 문의 내용</label>
+          <label for="copy-text" data-i18n>복사용 문의 내용</label>
           <textarea id="copy-text" rows="8" readonly></textarea>
         </div>
       </form>
     </section>
 
     <section id="projects" class="panel" aria-labelledby="projects-title">
-      <h2 id="projects-title">웹 개발 프로젝트</h2>
-      <p>이 웹사이트는 올인원 1-1 웹 개발 미션에서 시작했습니다.</p>
+      <h2 id="projects-title" data-i18n>웹 개발 프로젝트</h2>
+      <p data-i18n>이 웹사이트는 올인원 1-1 웹 개발 미션에서 시작했습니다.</p>
       <section id="skills" aria-labelledby="skills-title">
-        <h3 id="skills-title">사용 기술</h3>
+        <h3 id="skills-title" data-i18n>사용 기술</h3>
         <ul class="skills-list">
           <li>HTML</li>
           <li>CSS</li>
@@ -151,42 +157,42 @@
         </ul>
       </section>
       <div class="field project-filter" id="project-filter" hidden>
-        <label for="project-search">프로젝트 검색</label>
+        <label for="project-search" data-i18n>프로젝트 검색</label>
         <input id="project-search" type="search" placeholder="저장소 이름 또는 설명"
-          aria-controls="projects-grid">
-        <p class="project-filter-label" id="project-language-label">프로그래밍 언어</p>
+          aria-controls="projects-grid" data-i18n-attrs="placeholder">
+        <p class="project-filter-label" id="project-language-label" data-i18n>프로그래밍 언어</p>
         <div class="project-language-filters" id="project-language-filters"
           role="group" aria-labelledby="project-language-label"></div>
       </div>
       <p id="projects-status" role="status"></p>
       <div id="projects-grid" class="program-grid"></div>
-      <button id="retry-projects" class="button button-outline" type="button" hidden>다시 시도</button>
+      <button id="retry-projects" class="button button-outline" type="button" hidden data-i18n>다시 시도</button>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-business">
-        <p class="footer-name">윤슬교육개발원</p>
-        <p>대표 김지은</p>
-        <p>사업자등록번호 369-91-02619</p>
+        <p class="footer-name" data-i18n>윤슬교육개발원</p>
+        <p data-i18n>대표 김지은</p>
+        <p data-i18n>사업자등록번호 369-91-02619</p>
       </div>
-      <address class="footer-contact" aria-label="윤슬교육개발원 연락처">
+      <address class="footer-contact" aria-label="윤슬교육개발원 연락처" data-i18n-attrs="aria-label">
         <div class="footer-contact-row">
-          <span>대표전화</span>
+          <span data-i18n>대표전화</span>
           <a href="tel:+821028291912">010-2829-1912</a>
         </div>
         <div class="footer-contact-row">
-          <span>이메일</span>
+          <span data-i18n>이메일</span>
           <a href="mailto:yunseul_edu@naver.com">yunseul_edu@naver.com</a>
         </div>
       </address>
       <div class="footer-bottom">
-        <p>© 2026 윤슬교육개발원</p>
+        <p data-i18n>© 2026 윤슬교육개발원</p>
         <a href="https://github.com/kimzzi">GitHub</a>
       </div>
     </div>
   </footer>
-  <button class="button button-primary scroll-top" id="scroll-top" type="button" hidden>맨 위로 ↑</button>
+  <button class="button button-primary scroll-top" id="scroll-top" type="button" hidden data-i18n>맨 위로 ↑</button>
 </body>
 </html>
