@@ -147,6 +147,11 @@
           <li>GitHub REST API</li>
         </ul>
       </section>
+      <div class="field project-filter" id="project-filter" hidden>
+        <label for="project-search">프로젝트 검색</label>
+        <input id="project-search" type="search" placeholder="저장소 이름 또는 설명"
+          aria-controls="projects-grid">
+      </div>
       <p id="projects-status" role="status"></p>
       <div id="projects-grid" class="program-grid"></div>
       <button id="retry-projects" class="button button-outline" type="button" hidden>다시 시도</button>

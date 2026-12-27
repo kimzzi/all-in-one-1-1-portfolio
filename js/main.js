@@ -8,46 +8,57 @@ const desktopWidth = window.matchMedia('(min-width: 768px)');
 const themeStorageKey = 'yunseul-theme';
 const pageParams = new URLSearchParams(window.location.search);
 
-const renderTheme = (theme) => {
-  document.documentElement.dataset.theme = theme;
-  themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+const readTheme = () => {
+  try {
+    return localStorage.getItem(themeStorageKey) === 'dark' ? 'dark' : 'light';
+  } catch (error) {
+    console.warn('화면 모드 설정을 읽을 수 없습니다.', error);
+    return 'light';
+  }
 };
 
-let initialTheme = 'light';
-try {
-  if (localStorage.getItem(themeStorageKey) === 'dark') {
-    initialTheme = 'dark';
+const STATE = {
+  theme: readTheme(),
+  menuOpen: false,
+  projects: {
+    status: 'idle',
+    repositories: [],
+    query: ''
   }
-} catch (error) {
-  console.warn('화면 모드 설정을 읽을 수 없습니다.', error);
-}
-renderTheme(initialTheme);
+};
+
+const renderTheme = () => {
+  document.documentElement.dataset.theme = STATE.theme;
+  themeToggle.setAttribute('aria-pressed', String(STATE.theme === 'dark'));
+};
+renderTheme();
 
 themeToggle.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  renderTheme(theme);
-
+  STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+  renderTheme();
   try {
-    localStorage.setItem(themeStorageKey, theme);
+    localStorage.setItem(themeStorageKey, STATE.theme);
   } catch (error) {
     console.warn('화면 모드 설정을 저장할 수 없습니다.', error);
   }
 });
 
-const closeMenu = () => {
-  siteMenu.classList.remove('active');
-  menuToggle.setAttribute('aria-expanded', 'false');
+const setMenuOpen = (open) => {
+  STATE.menuOpen = open;
+  siteMenu.classList.toggle('active', STATE.menuOpen);
+  menuToggle.setAttribute('aria-expanded', String(STATE.menuOpen));
 };
 
 menuToggle.addEventListener('click', () => {
-  const isOpen = siteMenu.classList.toggle('active');
-  menuToggle.setAttribute('aria-expanded', String(isOpen));
+  setMenuOpen(!STATE.menuOpen);
 });
 
-siteMenu.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', closeMenu);
+siteMenu.addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenuOpen(false);
 });
-desktopWidth.addEventListener('change', closeMenu);
+desktopWidth.addEventListener('change', () => {
+  setMenuOpen(false);
+});
 
 const updateScrollControls = () => {
   siteHeader.classList.toggle('is-scrolled', window.scrollY >= 60);
@@ -226,12 +237,11 @@ const setupContact = (form) => {
   };
 
   form.addEventListener('input', (event) => {
+    if (!fields.includes(event.target)) return;
+
     status.textContent = '';
     copyFallback.hidden = true;
-
-    if (event.target.getAttribute('aria-invalid') === 'true') {
-      showFieldError(event.target);
-    }
+    showFieldError(event.target);
   });
 
   copy.addEventListener('click', async () => {
@@ -304,10 +314,12 @@ const githubUsername = 'kimzzi';
 const projectsStatus = document.querySelector('#projects-status');
 const projectsGrid = document.querySelector('#projects-grid');
 const retryProjects = document.querySelector('#retry-projects');
+const projectFilter = document.querySelector('#project-filter');
+const projectSearch = document.querySelector('#project-search');
 
 const projectMessages = {
+  idle: '',
   loading: 'GitHub 프로젝트를 불러오는 중입니다…',
-  success: '',
   empty: '표시할 프로젝트가 없습니다.',
   error: '프로젝트를 불러올 수 없습니다.'
 };
@@ -325,27 +337,52 @@ const createProjectCard = ({ name, description }) => {
   return card;
 };
 
-const renderProjects = (status, repositories = []) => {
-  projectsStatus.textContent = projectMessages[status];
+const renderProjects = () => {
+  const { status, repositories, query } = STATE.projects;
+  const searchTerm = query.trim().toLowerCase();
+  const visibleRepositories = repositories.filter(({ name, description }) =>
+    name.toLowerCase().includes(searchTerm) ||
+    (description ?? '').toLowerCase().includes(searchTerm)
+  );
+
+  projectFilter.hidden = status !== 'success';
   retryProjects.hidden = status !== 'error';
-  projectsGrid.replaceChildren(...repositories.map(createProjectCard));
+  projectsGrid.setAttribute('aria-busy', String(status === 'loading'));
+  if (status === 'success') {
+    projectsStatus.textContent = visibleRepositories.length
+      ? '프로젝트 ' + visibleRepositories.length + '개'
+      : '검색 조건에 맞는 프로젝트가 없습니다.';
+  } else {
+    projectsStatus.textContent = projectMessages[status];
+  }
+  projectsGrid.replaceChildren(...visibleRepositories.map(createProjectCard));
+};
+
+const updateProjects = (changes) => {
+  Object.assign(STATE.projects, changes);
+  renderProjects();
 };
 
 const loadProjects = async () => {
-  renderProjects('loading');
+  if (STATE.projects.status === 'loading') return;
+  updateProjects({ status: 'loading', repositories: [] });
 
   try {
     const response = await fetch('https://api.github.com/users/' + githubUsername + '/repos');
     if (!response.ok) throw new Error('GitHub API 응답: ' + response.status);
     const repositories = await response.json();
-    renderProjects(repositories.length ? 'success' : 'empty', repositories);
+    if (!Array.isArray(repositories)) throw new Error('저장소 목록 형식이 올바르지 않습니다.');
+    updateProjects({ status: repositories.length ? 'success' : 'empty', repositories });
   } catch (error) {
     console.warn('GitHub 프로젝트 조회에 실패했습니다.', error);
-    renderProjects('error');
+    updateProjects({ status: 'error', repositories: [] });
   }
 };
 
 if (projectsGrid) {
+  projectSearch.addEventListener('input', () => {
+    updateProjects({ query: projectSearch.value });
+  });
   retryProjects.addEventListener('click', loadProjects);
   loadProjects();
 }
