@@ -5,25 +5,30 @@ const menuToggle = document.querySelector('#menu-toggle');
 const siteMenu = document.querySelector('#site-menu');
 const scrollTopButton = document.querySelector('#scroll-top');
 const desktopWidth = window.matchMedia('(min-width: 768px)');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const themeStorageKey = 'yunseul-theme';
 const pageParams = new URLSearchParams(window.location.search);
 
 const readTheme = () => {
   try {
-    return localStorage.getItem(themeStorageKey) === 'dark' ? 'dark' : 'light';
+    const storedTheme = localStorage.getItem(themeStorageKey);
+    return storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : null;
   } catch (error) {
     console.warn('화면 모드 설정을 읽을 수 없습니다.', error);
-    return 'light';
+    return null;
   }
 };
 
+const savedTheme = readTheme();
 const STATE = {
-  theme: readTheme(),
+  theme: savedTheme ?? (systemTheme.matches ? 'dark' : 'light'),
+  followsSystemTheme: savedTheme === null,
   menuOpen: false,
   projects: {
     status: 'idle',
     repositories: [],
-    query: ''
+    query: '',
+    language: ''
   }
 };
 
@@ -34,6 +39,7 @@ const renderTheme = () => {
 renderTheme();
 
 themeToggle.addEventListener('click', () => {
+  STATE.followsSystemTheme = false;
   STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
   renderTheme();
   try {
@@ -42,6 +48,39 @@ themeToggle.addEventListener('click', () => {
     console.warn('화면 모드 설정을 저장할 수 없습니다.', error);
   }
 });
+
+systemTheme.addEventListener('change', (event) => {
+  if (!STATE.followsSystemTheme) return;
+  STATE.theme = event.matches ? 'dark' : 'light';
+  renderTheme();
+});
+
+const heroHeadline = document.querySelector('#hero-title');
+const heroHeadlineText = heroHeadline?.querySelector('.hero-title-text');
+const heroTypedText = heroHeadline?.querySelector('.hero-title-typed');
+if (heroHeadlineText && heroTypedText) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reducedMotion.matches) {
+    const characters = Array.from(heroHeadlineText.textContent.trim());
+    let position = 0;
+    heroHeadline.classList.add('is-typing');
+    const stopTyping = () => {
+      window.clearInterval(timer);
+      heroHeadline.classList.remove('is-typing');
+      heroTypedText.textContent = '';
+      reducedMotion.removeEventListener('change', onMotionChange);
+    };
+    const onMotionChange = (event) => {
+      if (event.matches) stopTyping();
+    };
+    const timer = window.setInterval(() => {
+      heroTypedText.textContent += characters[position];
+      position += 1;
+      if (position >= characters.length) stopTyping();
+    }, 45);
+    reducedMotion.addEventListener('change', onMotionChange);
+  }
+}
 
 const setMenuOpen = (open) => {
   STATE.menuOpen = open;
@@ -265,6 +304,7 @@ const setupContact = (form) => {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     const inquiry = readInquiry();
     if (!inquiry) return;
 
@@ -276,6 +316,8 @@ const setupContact = (form) => {
     }
 
     submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = '문의 접수 중…';
     status.textContent = '문의를 보내는 중입니다…';
     inquiry.details.set('subject', inquiry.subject);
     const replyEmail = document.querySelector('#email').value.trim();
@@ -300,6 +342,8 @@ const setupContact = (form) => {
       status.textContent = '접수 여부를 확인할 수 없습니다. 다시 보내기 전에 이메일로 접수 여부를 확인해 주세요.';
     } finally {
       submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+      submit.textContent = '문의 접수하기';
     }
   });
 
@@ -316,6 +360,8 @@ const projectsGrid = document.querySelector('#projects-grid');
 const retryProjects = document.querySelector('#retry-projects');
 const projectFilter = document.querySelector('#project-filter');
 const projectSearch = document.querySelector('#project-search');
+const projectLanguageFilters = document.querySelector('#project-language-filters');
+const unspecifiedLanguage = '언어 미지정';
 
 const projectMessages = {
   idle: '',
@@ -324,28 +370,52 @@ const projectMessages = {
   error: '프로젝트를 불러올 수 없습니다.'
 };
 
-const createProjectCard = ({ name, description }) => {
+const createProjectCard = ({ name, description, language }) => {
   const card = document.createElement('article');
   card.className = 'program-card';
-  card.innerHTML = '<div class="program-copy"><h3></h3><p></p><a>GitHub에서 보기</a></div>';
+  card.innerHTML = '<div class="program-copy"><h3></h3><p class="project-language"></p><p></p><a>GitHub에서 보기</a></div>';
 
   card.querySelector('h3').textContent = name;
-  card.querySelector('p').textContent = description || '저장소 설명이 없습니다.';
+  card.querySelector('.project-language').textContent = language || unspecifiedLanguage;
+  card.querySelector('.project-language + p').textContent = description || '저장소 설명이 없습니다.';
   const link = card.querySelector('a');
   link.href = 'https://github.com/' + githubUsername + '/' + encodeURIComponent(name);
   link.setAttribute('aria-label', name + ' 저장소를 GitHub에서 보기');
   return card;
 };
 
+const renderProjectLanguageOptions = () => {
+  const languages = [...new Set(STATE.projects.repositories.map(({ language }) =>
+    language || unspecifiedLanguage
+  ))].sort((first, second) => first.localeCompare(second, 'ko'));
+  if (STATE.projects.language && !languages.includes(STATE.projects.language)) {
+    STATE.projects.language = '';
+  }
+  const buttons = ['', ...languages].map((language) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button button-outline';
+    button.dataset.language = language;
+    button.setAttribute('aria-controls', 'projects-grid');
+    button.textContent = language || '전체 언어';
+    return button;
+  });
+  projectLanguageFilters.replaceChildren(...buttons);
+};
+
 const renderProjects = () => {
-  const { status, repositories, query } = STATE.projects;
+  const { status, repositories, query, language } = STATE.projects;
   const searchTerm = query.trim().toLowerCase();
-  const visibleRepositories = repositories.filter(({ name, description }) =>
-    name.toLowerCase().includes(searchTerm) ||
-    (description ?? '').toLowerCase().includes(searchTerm)
+  const visibleRepositories = repositories.filter((repository) =>
+    (!language || (repository.language || unspecifiedLanguage) === language) &&
+    (repository.name.toLowerCase().includes(searchTerm) ||
+      (repository.description ?? '').toLowerCase().includes(searchTerm))
   );
 
-  projectFilter.hidden = status !== 'success';
+  projectLanguageFilters?.querySelectorAll('button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  });
+  if (projectFilter) projectFilter.hidden = status !== 'success';
   retryProjects.hidden = status !== 'error';
   projectsGrid.setAttribute('aria-busy', String(status === 'loading'));
   if (status === 'success') {
@@ -360,6 +430,7 @@ const renderProjects = () => {
 
 const updateProjects = (changes) => {
   Object.assign(STATE.projects, changes);
+  if (changes.status === 'success' && projectLanguageFilters) renderProjectLanguageOptions();
   renderProjects();
 };
 
@@ -380,8 +451,12 @@ const loadProjects = async () => {
 };
 
 if (projectsGrid) {
-  projectSearch.addEventListener('input', () => {
+  projectSearch?.addEventListener('input', () => {
     updateProjects({ query: projectSearch.value });
+  });
+  projectLanguageFilters?.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-language]');
+    if (button) updateProjects({ language: button.dataset.language });
   });
   retryProjects.addEventListener('click', loadProjects);
   loadProjects();

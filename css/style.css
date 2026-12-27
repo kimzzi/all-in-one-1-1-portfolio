@@ -213,6 +213,26 @@ main {
   box-shadow: 0 12px 32px var(--shadow);
 }
 
+.hero-typing {
+  display: grid;
+}
+
+.hero-title-text, .hero-title-typed {
+  grid-area: 1 / 1;
+}
+
+.hero-title-typed {
+  display: none;
+}
+
+.hero-typing.is-typing .hero-title-text {
+  opacity: 0;
+}
+
+.hero-typing.is-typing .hero-title-typed {
+  display: block;
+}
+
 .hero-brand {
   margin: 0;
   color: var(--accent);
@@ -336,8 +356,37 @@ main {
 }
 
 .project-filter {
-  max-width: 32rem;
   margin-block: 1.15rem 0.75rem;
+}
+
+.project-filter input {
+  max-width: 32rem;
+}
+
+.project-filter-label {
+  margin: 0.8rem 0 0.35rem;
+  font-weight: 700;
+}
+
+.project-language-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.project-language-filters .button {
+  min-height: 2.65rem;
+  padding: 0.4rem 0.8rem;
+}
+
+.project-language-filters .button[aria-pressed="true"] {
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--button-ink);
+}
+
+.project-language {
+  font-size: 0.85em;
 }
 
 #retry-projects {

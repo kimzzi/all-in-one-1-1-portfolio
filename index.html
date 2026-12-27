@@ -34,7 +34,10 @@
   <main>
     <section id="hero" class="panel" aria-labelledby="hero-title">
       <p class="hero-brand">대전 지역 기관 방문 시니어 교육</p>
-      <h1 id="hero-title">어르신이 웃고, 움직이고, 함께하는 수업</h1>
+      <h1 id="hero-title" class="hero-typing">
+        <span class="hero-title-text">어르신이 웃고, 움직이고, 함께하는 수업</span>
+        <span class="hero-title-typed" aria-hidden="true"></span>
+      </h1>
       <p class="hero-description">주간보호센터와 요양원 등 기관을 방문합니다. 매주 새로운 교구로 몸을 움직이는 활동과 기억력·집중력을 자극하는 놀이를 함께 진행합니다.</p>
       <div class="actions">
         <a class="button button-primary" href="#programs">교육 프로그램 보기</a>
@@ -151,6 +154,9 @@
         <label for="project-search">프로젝트 검색</label>
         <input id="project-search" type="search" placeholder="저장소 이름 또는 설명"
           aria-controls="projects-grid">
+        <p class="project-filter-label" id="project-language-label">프로그래밍 언어</p>
+        <div class="project-language-filters" id="project-language-filters"
+          role="group" aria-labelledby="project-language-label"></div>
       </div>
       <p id="projects-status" role="status"></p>
       <div id="projects-grid" class="program-grid"></div>
